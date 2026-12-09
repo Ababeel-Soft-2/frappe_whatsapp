@@ -411,6 +411,7 @@ async def custom_notify_c(self, data):
 
     else:
         doc = frappe.get_doc(todo["doctype"], todo["name"])
+        doc_dict = doc.as_dict()
         doc_dict["owner"] = todo.get("owner")
         doc_dict["allocated_to"] = todo.get("allocated_to")
         doc_dict["priority"] = todo.get("priority")
