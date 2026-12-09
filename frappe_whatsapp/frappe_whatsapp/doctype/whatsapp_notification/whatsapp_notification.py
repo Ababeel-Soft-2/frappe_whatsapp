@@ -418,7 +418,8 @@ async def custom_notify_c(self, data):
         doc_dict["due_date"] = todo.get("date")
         doc_dict["description"] = html2text.html2text(todo.get("description") or "")
         doc_url = frappe.utils.get_url() + doc.get_url()
-        data["doc"] = doc.as_dict()
+
+        data["doc"] =doc_dict
 
 
     msg = frappe.render_template(message,data["doc"])
