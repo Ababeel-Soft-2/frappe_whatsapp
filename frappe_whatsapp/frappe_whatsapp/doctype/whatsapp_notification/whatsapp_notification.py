@@ -411,6 +411,11 @@ async def custom_notify_c(self, data):
 
     else:
         doc = frappe.get_doc(todo["doctype"], todo["name"])
+        doc_dict["owner"] = todo.get("owner")
+        doc_dict["allocated_to"] = todo.get("allocated_to")
+        doc_dict["priority"] = todo.get("priority")
+        doc_dict["due_date"] = todo.get("date")
+        doc_dict["description"] = html2text.html2text(todo.get("description") or "")
         doc_url = frappe.utils.get_url() + doc.get_url()
         data["doc"] = doc.as_dict()
 
