@@ -11,6 +11,8 @@ from frappe.desk.form.utils import get_pdf_link
 from frappe.utils import add_to_date, nowdate, datetime
 from string import Template
 import asyncio
+import html2text
+
 
 class WhatsAppNotification(Document):
     """Notification."""
@@ -391,14 +393,24 @@ async def custom_notify_c(self, data):
     template = Template(self.code)
 
     message = template.substitute(data["doc"])
-    
-    # data["doc"]["description"] = html2text.html2text(data["doc"]["description"])
-    if (data["doc"]["doctype"] == "ToDo") and 'reference_type' in (data["doc"]):
-        doc= frappe.get_doc(data["doc"]["reference_type"],data["doc"]["reference_name"])
+
+    todo = data["doc"]  # keep the original ToDo values
+    if todo.get("doctype") == "ToDo" and todo.get("reference_type") and todo.get("reference_name"):
+        doc = frappe.get_doc(todo["reference_type"], todo["reference_name"])
         doc_url = frappe.utils.get_url() + doc.get_url()
-        data["doc"] = doc.as_dict()
+        doc_dict = doc.as_dict()
+
+        # add the ToDo values to the referenced doc's dict
+        doc_dict["owner"] = todo.get("owner")
+        doc_dict["allocated_to"] = todo.get("allocated_to")
+        doc_dict["priority"] = todo.get("priority")
+        doc_dict["due_date"] = todo.get("date")
+        doc_dict["description"] = html2text.html2text(todo.get("description") or "")
+
+        data["doc"] = doc_dict
+
     else:
-        doc= frappe.get_doc(data["doc"]["doctype"],data["doc"]["name"])
+        doc = frappe.get_doc(todo["doctype"], todo["name"])
         doc_url = frappe.utils.get_url() + doc.get_url()
         data["doc"] = doc.as_dict()
 
